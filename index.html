@@ -29,6 +29,7 @@
   --verde: #17854b;
   --violeta: #7b3fa0;
   --hilo: 7px;
+  --luz: 3px;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -139,6 +140,25 @@ h2 {
 
 .actual { --color: var(--tinta); }
 
+/* Paquetes de luz que viajan por los hilos.
+   El patrón (18 luz, 60, 8 luz, 90) mide 176px y es igual en el SVG y en los
+   bordes, para que los pulsos pasen de uno a otro sin cortes. */
+.cable .pulso { stroke: #fff; stroke-width: var(--luz); stroke-dasharray: 18 60 8 90; }
+.uach, .telecable, .salesforce, .gcp { position: relative; }
+.uach::before, .telecable::before, .salesforce::before, .gcp::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--hilo) + var(--luz)) / -2);
+  width: var(--luz);
+  background: linear-gradient(#fff 18px, transparent 18px 78px, #fff 78px 86px, transparent 86px) 0 var(--fase, 0px) / 100% 176px;
+}
+.gcp { --ritmo: 1.5s; }
+.telecable { --ritmo: 1.9s; }
+.uach { --ritmo: 1.7s; }
+.salesforce { --ritmo: 2.1s; }
+
 /* Contacto */
 .contacto {
   margin-top: clamp(4rem, 9vw, 7rem);
@@ -153,6 +173,10 @@ h2 {
 .contacto :focus-visible { outline-color: #fff; }
 
 @media (max-width: 760px) {
+  .enlaces { display: grid; grid-template-columns: 1fr 1fr; }
+  .enlaces .boton { padding-inline: .25rem; font-size: 1rem; text-align: center; }
+  .contacto .boton:last-child { grid-column: 1 / -1; }
+  .contacto .boton.lleno { grid-column: 1 / -1; }
   :root { --hilo: 5px; }
   .etapa { grid-template-columns: minmax(0, 1fr); }
   .cable .cubierta { stroke-width: 34px; }
@@ -161,7 +185,18 @@ h2 {
   .cable svg { animation: tender 1.3s cubic-bezier(.6, 0, .2, 1) backwards; }
   @keyframes tender { from { clip-path: inset(-50px -100vw -10px 100%); } to { clip-path: inset(-50px -100vw -10px -10px); } }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cable .pulso { animation: pulso var(--ritmo) linear infinite paused; }
+  .uach::before, .telecable::before, .salesforce::before, .gcp::before { animation: bajar var(--ritmo) linear infinite paused; }
+  /* Solo se mueve lo que está en pantalla. */
+  .visible .pulso, .visible .hilos a::before, .etapa.visible::before { animation-play-state: running; }
+  @keyframes pulso { to { stroke-dashoffset: -176px; } }
+  @keyframes bajar { to { background-position-y: calc(var(--fase, 0px) + 176px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cable .pulso, .hilos a::before, .etapa::before { display: none; }
+}
 </style>
 </head>
 <body>
@@ -174,6 +209,8 @@ h2 {
     <div class="enlaces">
       <a class="boton lleno" href="https://www.linkedin.com/in/uriel-ordo%C3%B1ez-jimenez-428745205" data-en="See my LinkedIn">Ver mi LinkedIn</a>
       <a class="boton" href="https://github.com/UrielOrdonezJ" data-en="See my GitHub">Ver mi GitHub</a>
+      <a class="boton" href="https://www.credly.com/users/uriel-ordonez.5dcc9716" data-en="See my Credly">Ver mi Credly</a>
+      <a class="boton" href="https://www.salesforce.com/trailblazer/uordoez" data-en="See my Trailhead">Ver mi Trailhead</a>
     </div>
 
     <nav class="cable" aria-label="Mi trayectoria">
@@ -203,7 +240,8 @@ h2 {
     <div class="texto">
       <p data-en="I’ve been training on Google Cloud since 2023. It brings together what I enjoy most: Linux, the gcloud command line and networking. I’m now working through the Associate Cloud Engineer path with hands-on labs, and applying what I learn in my thesis.">Me formo en Google Cloud desde 2023. Aquí se juntó lo que más me gusta: Linux, la línea de comandos con gcloud y las redes. Hoy estudio la ruta Associate Cloud Engineer con laboratorios prácticos y aplico lo aprendido en mi tesis.</p>
       <ul>
-        <li><strong>2023:</strong> Google Cloud Computing Foundations (GCCF)</li>
+        <li><strong>2023:</strong> Súbete a la nube (Inroads)</li>
+        <li><strong>2024:</strong> Google Cloud Computing Foundations (GCCF)</li>
         <li><strong>2024:</strong> Google Cloud Career Readiness Program</li>
         <li data-en="&lt;strong&gt;2026:&lt;/strong&gt; Google Cloud Fundamentals: Core Infrastructure and Essential Google Cloud Infrastructure: Foundation badges"><strong>2026:</strong> insignias Google Cloud Fundamentals: Core Infrastructure y Essential Google Cloud Infrastructure: Foundation</li>
         <li data-en="&lt;strong&gt;In progress:&lt;/strong&gt; Google Cloud Engineering Certificate, Career Launchpad LatAm"><strong>En curso:</strong> Google Cloud Engineering Certificate, Career Launchpad LatAm</li>
@@ -287,6 +325,8 @@ h2 {
     <div class="enlaces">
       <a class="boton lleno" href="https://www.linkedin.com/in/uriel-ordo%C3%B1ez-jimenez-428745205" data-en="Message me on LinkedIn">Escríbeme por LinkedIn</a>
       <a class="boton" href="https://github.com/UrielOrdonezJ" data-en="See my GitHub">Ver mi GitHub</a>
+      <a class="boton" href="https://www.credly.com/users/uriel-ordonez.5dcc9716" data-en="See my Credly">Ver mi Credly</a>
+      <a class="boton" href="https://www.salesforce.com/trailblazer/uordoez" data-en="See my Trailhead">Ver mi Trailhead</a>
     </div>
   </div>
 </footer>
@@ -343,6 +383,60 @@ h2 {
       history.replaceState(null, "", url);
     } catch (e) {}
   });
+})();
+
+// Dibuja el cable a la medida exacta de la pantalla y le agrega los pulsos.
+(function () {
+  var nav = document.querySelector("nav.cable");
+  var svg = nav.querySelector("svg");
+  var hilos = Array.from(svg.querySelectorAll(".hilo"));
+  var cubierta = svg.querySelector(".cubierta");
+  var enlaces = Array.from(nav.querySelectorAll(".hilos a"));
+  var curva = [[420, 40], [520, 60], [660, 80], [800, 100]];
+
+  var pulsos = hilos.map(function (h, i) {
+    var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("class", "pulso");
+    p.style.setProperty("--ritmo", getComputedStyle(enlaces[i]).getPropertyValue("--ritmo"));
+    svg.insertBefore(p, cubierta);
+    return p;
+  });
+
+  function dibujar() {
+    var w = svg.clientWidth, h = svg.clientHeight;
+    if (!w || !h) return;
+    var kx = w / 1000, ky = h / 200;
+    var origen = nav.getBoundingClientRect().left;
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    hilos.forEach(function (hilo, i) {
+      var x = enlaces[i].getBoundingClientRect().left - origen;
+      var y = (32 + i * 12) * ky;
+      var d = "M" + 880 * kx + " " + y +
+        " C" + Math.max(curva[i][0] * kx, x) + " " + y + "," +
+        x + " " + curva[i][1] * ky + "," + x + " " + h;
+      hilo.setAttribute("d", d);
+      pulsos[i].setAttribute("d", d);
+      enlaces[i].style.setProperty("--fase", -(hilo.getTotalLength() % 176) + "px");
+    });
+    cubierta.setAttribute("d", "M" + 870 * kx + " " + 50 * ky + " H" + (w + window.innerWidth));
+  }
+  dibujar();
+  if ("ResizeObserver" in window) {
+    var medir = new ResizeObserver(dibujar);
+    [nav].concat(enlaces).forEach(function (n) { medir.observe(n); });
+  } else {
+    window.addEventListener("resize", dibujar);
+  }
+
+  var zonas = [nav].concat(Array.from(document.querySelectorAll(".etapa")));
+  if ("IntersectionObserver" in window) {
+    var vista = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { e.target.classList.toggle("visible", e.isIntersecting); });
+    });
+    zonas.forEach(function (z) { vista.observe(z); });
+  } else {
+    zonas.forEach(function (z) { z.classList.add("visible"); });
+  }
 })();
 </script>
 </body>
